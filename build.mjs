@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 
 const ORIGIN = "https://flashoneg.com";
-const WA = "201157070087", TEL = "+201157070087", TEL_SHOW = "01157070087", EMAIL = "info@flashoneg.com";
+const WA = "201005174644", TEL = "+201157070087", TEL_SHOW = "01157070087", EMAIL = "info@flashoneg.com";
 const MAP = "https://maps.app.goo.gl/vbUYCvFpYyoybS6L6";
 const TODAY = new Date().toISOString().slice(0, 10);
 const ver = (f) => createHash("md5").update(readFileSync(f)).digest("hex").slice(0, 8);
