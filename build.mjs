@@ -18,7 +18,7 @@ const S = {
     lang: "ar", dir: "rtl", home: "/", other: "/en/", otherLabel: "English", locale: "ar_EG",
     brand: "فلاش أون", tagline: "شركة مصرية لتصنيع الأدوات الكهربائية",
     title: "فلاش أون | مصنع مصري لمستلزمات التأسيس الكهربائي",
-    desc: "فلاش أون مصنع مصري منذ 2008: خراطيم كهربائية، خرطوم مقاوم للحريق، سوستة فلكسبل، مواسير وإكسسوارات PVC، علب ماجيك وكابلات. خراطيم مختبَرة وفق المواصفة المصرية ES 1283-2008.",
+    desc: "فلاش أون مصنع مصري منذ 2008: خراطيم كهربائية، خرطوم مقاوم للحريق، سوستة فلكسبل، خراطيم فليكسبيل، كلبسات تثبيت، مواسير وإكسسوارات PVC، علب ماجيك وكابلات. خراطيم مختبَرة وفق المواصفة المصرية ES 1283-2008.",
     skip: "تخطَّ إلى المحتوى", menu: "القائمة",
     nav: { products: "المنتجات", quality: "الجودة", about: "عن الشركة", contact: "تواصل معنا" },
     quote: "اطلب عرض سعر", factory: "موقع المصنع",
@@ -28,7 +28,7 @@ const S = {
     heroAlt: "لفات خراطيم كهربائية من فلاش أون باللونين الأزرق والأحمر",
     facts: [["2008", "بدأنا التصنيع"], ["27 محافظة", "نورّد إليها"], ["ES 1283-2008", "المواصفة المصرية التي اختُبرت عليها خراطيمنا"]],
     prodH: "المنتجات",
-    prodLead: "سبعة أصناف نصنّعها لمرحلة التأسيس الكهربائي، من الخرطوم إلى الكابل. الخراطيم متوفرة بالأزرق والأحمر وبجميع الألوان.",
+    prodLead: "تسعة أصناف نصنّعها لمرحلة التأسيس الكهربائي، من الخرطوم إلى الكابل. الخراطيم متوفرة بالأزرق والأحمر وبجميع الألوان.",
     askWa: "المقاسات والأسعار",
     qaH: "تقارير اختبار مختومة من جهتين حكوميتين",
     qaLead: "اختُبرت خراطيم فلاش أون في مايو 2025 في مركز بحوث الطاقة بكلية الهندسة – جامعة القاهرة، وفي المركز القومي لبحوث الإسكان والبناء. وخلاصة تقرير مركز بحوث الطاقة: العيّنة مطابقة فنياً للمواصفة القياسية المصرية 1283/2008.",
@@ -75,7 +75,7 @@ const S = {
     lang: "en", dir: "ltr", home: "/en/", other: "/", otherLabel: "العربية", locale: "en_US",
     brand: "Flash On", tagline: "Egyptian manufacturer of electrical installation supplies",
     title: "Flash On | Egyptian manufacturer of electrical conduit, PVC pipes and cables",
-    desc: "Flash On has manufactured electrical installation supplies in Egypt since 2008: conduit hoses, fire-resistant conduit, flexible conduit, PVC pipes and fittings, switch boxes and cables. Conduit tested to Egyptian Standard ES 1283-2008.",
+    desc: "Flash On has manufactured electrical installation supplies in Egypt since 2008: conduit hoses, fire-resistant conduit, flexible conduit, conduit clips, PVC pipes and fittings, switch boxes and cables. Conduit tested to Egyptian Standard ES 1283-2008.",
     skip: "Skip to content", menu: "Menu",
     nav: { products: "Products", quality: "Quality", about: "About", contact: "Contact" },
     quote: "Request a quote", factory: "Factory location",
@@ -85,7 +85,7 @@ const S = {
     heroAlt: "Coils of blue and red Flash On electrical conduit hose",
     facts: [["2008", "Manufacturing since"], ["27 governorates", "We deliver to all of Egypt"], ["ES 1283-2008", "The Egyptian standard our conduit was tested to"]],
     prodH: "Products",
-    prodLead: "Seven product lines for the electrical first-fix stage, from conduit to cable. Conduit hoses come in blue, red and any other colour.",
+    prodLead: "Nine product lines for the electrical first-fix stage, from conduit to cable. Conduit hoses come in blue, red and any other colour.",
     askWa: "Sizes and prices",
     qaH: "Stamped test reports from two government laboratories",
     qaLead: "Flash On conduit was tested in May 2025 at the Energy Research Center, Faculty of Engineering, Cairo University, and at the Housing and Building National Research Center. The Energy Research Center report concludes that the sample technically conforms to Egyptian Standard 1283/2008.",
@@ -148,6 +148,16 @@ const P = [
       pts: ["جدار مموّج يلتف حول الزوايا بسهولة.", "تحمي الأسلاك في الوصلات والمسارات المتحركة."] },
     en: { name: "Flexible corrugated conduit", short: "Flexible corrugated conduit that protects wiring and routes it with ease.", alt: "Flexible corrugated conduit: a coil and corrugated lengths",
       pts: ["Corrugated wall bends easily around corners.", "Protects wiring at joints and on moving runs."] } },
+  { slug: "flex-hose", img: "flex-hose",
+    ar: { name: "خراطيم فليكسبيل", short: "خراطيم مموّجة مرنة باللون الرمادي، تصلك في لفات مغلّفة تحمل اسم فلاش أون.", alt: "خراطيم فليكسبيل رمادية من فلاش أون: لفات مفردة وربطتان مغلّفتان",
+      pts: ["جدار مموّج مرن يسهل ثنيه عند الزوايا.", "تحمي الأسلاك داخل مسارات التأسيس.", "لفات مربوطة ومغلّفة تحمل اسم فلاش أون."] },
+    en: { name: "Flexible conduit hoses", short: "Flexible grey corrugated hoses, supplied in wrapped rolls that carry the Flash On name.", alt: "Grey Flash On flexible conduit hoses: loose coils and two wrapped bundles",
+      pts: ["Flexible corrugated wall that bends easily at corners.", "Protects wiring along installation runs.", "Tied, wrapped rolls that carry the Flash On name."] } },
+  { slug: "clips", img: "clips",
+    ar: { name: "كلبسات تثبيت الخراطيم", short: "كلبسات تثبّت الخراطيم في أماكنها وترتّبها في صف واحد منظّم.", alt: "صف من كلبسات تثبيت الخراطيم الحمراء من فلاش أون",
+      pts: ["فتحة مسمار في قاعدة كل كلبس لتثبيته.", "تتشابك الكلبسات جنباً إلى جنب في صف واحد.", "فتحة علوية يُضغط فيها الخرطوم فيثبت في مكانه."] },
+    en: { name: "Conduit clips", short: "Clips that hold conduit hoses in place and line them up in one tidy row.", alt: "Row of red Flash On conduit clips",
+      pts: ["Screw hole in the base of every clip.", "Clips interlock side by side in a single row.", "Open top: press the hose in and it stays in place."] } },
   { slug: "pvc", img: "pvc",
     ar: { name: "مواسير PVC", short: "مواسير PVC صلبة بأطوال مستقيمة، بألوان تساعد على التمييز بين خطوط التأسيس.", alt: "مواسير PVC مستقيمة باللونين الأبيض والرمادي",
       pts: ["أطوال مستقيمة صلبة.", "تُوصَل بالأكواع والجُلَب.", "ألوان تميّز بين خطوط التأسيس."] },
@@ -302,7 +312,7 @@ function home(s) {
 <section class="sec run" id="products"><div class="frame">
 <div class="head"><h2>${s.prodH}</h2><p class="lead">${s.prodLead}</p></div>
 <div class="cat">
-${P.map((p, i) => `<article class="pt" id="${p.slug}"><a class="pt-img" href="${purl(s, p)}" tabindex="-1" aria-hidden="true">${pimg(p, s, i < 3 ? "(max-width:1000px) 46vw, 380px" : "(max-width:1000px) 46vw, 280px")}</a><h3><a href="${purl(s, p)}">${p[L].name}</a></h3><p>${p[L].short}</p>${p[L].tag ? `<span class="pt-tag">${p[L].tag}</span>` : ""}<a class="pt-ask" href="https://wa.me/${WA}" data-ask="${esc(p.ar.name)}" target="_blank" rel="noopener">${ICON.wa}${s.askWa}</a></article>`).join("\n")}
+${P.map((p) => `<article class="pt" id="${p.slug}"><a class="pt-img" href="${purl(s, p)}" tabindex="-1" aria-hidden="true">${pimg(p, s, "(max-width:1000px) 46vw, 380px")}</a><h3><a href="${purl(s, p)}">${p[L].name}</a></h3><p>${p[L].short}</p>${p[L].tag ? `<span class="pt-tag">${p[L].tag}</span>` : ""}<a class="pt-ask" href="https://wa.me/${WA}" data-ask="${esc(p.ar.name)}" target="_blank" rel="noopener">${ICON.wa}${s.askWa}</a></article>`).join("\n")}
 </div>
 </div></section>
 
