@@ -34,21 +34,44 @@
   var f = $("#qf");
   if (f) {
     var list = $("#qItems"), first = $(".qi", list);
-    function bind(row) { $(".qi-x", row).addEventListener("click", function () { if ($$(".qi", list).length > 1) row.remove(); }); }
+    /* offer only the units that product is sold in */
+    function units(row) {
+      var su = $(".q-unit", row), keep = su.value;
+      su.textContent = "";
+      $(".q-prod", row).selectedOptions[0].dataset.units.split(",").forEach(function (i) {
+        var o = d.createElement("option");
+        o.textContent = FO.units[i];
+        if (o.textContent === keep) o.selected = true;
+        su.appendChild(o);
+      });
+    }
+    /* a whole number only. Arabic keyboards type ٠-٩ (or ۰-۹), so turn those into 0-9 first, then keep the
+       first number written: "50-100" must become 50, never 50100 */
+    function digits(v) {
+      var m = v.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) & 15; }).match(/[0-9]{1,3}(?:[,\u066C\u060C][0-9]{3})+(?![0-9])|[0-9]+/);
+      return m ? m[0].replace(/[^0-9]/g, "").replace(/^0+/, "") : "";
+    }
+    function bind(row) {
+      $(".qi-x", row).addEventListener("click", function () { if ($$(".qi", list).length > 1) row.remove(); });
+      $(".q-prod", row).addEventListener("change", function () { units(row); });
+      $(".q-qty", row).addEventListener("input", function () { var v = digits(this.value); if (v !== this.value) this.value = v; });
+    }
     bind(first);
     var want = new URLSearchParams(location.search).get("p");
     if (want) { var o = $('option[data-slug="' + want + '"]', first); if (o) $("select", first).value = o.value; }
+    units(first);
     $("#qAdd").addEventListener("click", function () {
       var r = first.cloneNode(true);
       $$("input", r).forEach(function (i) { i.value = ""; });
-      $$("select", r).forEach(function (s) { s.selectedIndex = 0; });
+      $(".q-prod", r).selectedIndex = 0;
+      units(r);
       list.appendChild(r); bind(r); $("select", r).focus();
     });
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var lines = [T.qHead];
       $$(".qi", list).forEach(function (r, i) {
-        var p = $(".q-prod", r).value, s = $(".q-size", r).value.trim(), q = $(".q-qty", r).value.trim(), u = $(".q-unit", r).value;
+        var p = $(".q-prod", r).value, s = $(".q-size", r).value.trim(), q = digits($(".q-qty", r).value), u = $(".q-unit", r).value;
         lines.push((i + 1) + ") " + p + (s ? " | " + T.size + ": " + s : "") + (q ? " | " + T.qty + ": " + q + " " + u : ""));
       });
       var extra = [[T.name, $("#qName").value], [T.gov, $("#qGov").value], [T.notes, $("#qNotes").value]];
@@ -56,6 +79,9 @@
       track("quote-form-submit");
       window.open(wa(lines.join("\n")), "_blank", "noopener");
     });
+    /* the phone bar beside the form's own send button would open an empty chat and lose what was typed, so hide it here */
+    var bar = $("#bar");
+    if (bar && window.IntersectionObserver) new IntersectionObserver(function (es) { bar.classList.toggle("off", es[es.length - 1].isIntersecting); }, { rootMargin: "-72px 0px 0px" }).observe(f);
   }
 
   /* report viewer */
@@ -77,7 +103,7 @@
     lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
     var sx = null;
     lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
-    lb.addEventListener("touchend", function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) move(dx > 0 ? -1 : 1); sx = null; });
+    lb.addEventListener("touchend", function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) move((dx > 0) === (d.documentElement.dir === "rtl") ? 1 : -1); sx = null; });
     d.addEventListener("keydown", function (e) {
       if (!lb.classList.contains("on")) return;
       var rtl = d.documentElement.dir === "rtl";

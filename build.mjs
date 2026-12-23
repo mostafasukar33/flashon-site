@@ -9,7 +9,8 @@ const WA = "201005174644", TEL = "+201005174644", TEL_SHOW = "01005174644", EMAI
 const MAP = "https://maps.app.goo.gl/vbUYCvFpYyoybS6L6";
 const TODAY = new Date().toISOString().slice(0, 10);
 const ver = (f) => createHash("md5").update(readFileSync(f)).digest("hex").slice(0, 8);
-const CSS_V = ver("assets/site.css"), JS_V = ver("assets/site.js");
+const CSS_V = ver("assets/site.css"), JS_V = ver("assets/site.js"), FONT_V = ver("assets/fonts/fonts.css"), HERO_V = ver("assets/hoses.webp");
+const OG = { ar: `/assets/og.jpg?v=${ver("assets/og.jpg")}`, en: `/assets/og-en.jpg?v=${ver("assets/og-en.jpg")}` };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 /* ---------- content ---------- */
@@ -61,13 +62,14 @@ const S = {
     f: { items: "الأصناف المطلوبة", prod: "الصنف", size: "المقاس", sizePh: "مثال: 20 مم", qty: "الكمية", unit: "الوحدة", remove: "احذف الصنف", add: "أضف صنفاً آخر",
       name: "الاسم أو اسم الشركة", gov: "المحافظة", notes: "ملاحظات (اختياري)", send: "أرسل الطلب عبر واتساب", hint: "يفتح الطلب في واتساب جاهزاً للإرسال." },
     units: ["لفة", "متر", "قطعة", "كرتونة"],
+    bar: { aria: "اتصل أو راسلنا", call: "اتصال", wa: "واتساب" },
     ways: { call: "اتصل بنا", wa: "واتساب", waGo: "ابدأ محادثة", mail: "البريد الإلكتروني", addr: "المصنع", map: "افتح الموقع على خرائط جوجل" },
     address: "أمام محطة المياه، باسوس، القناطر الخيرية، القليوبية",
     footP: "شركة مصرية لتصنيع الأدوات الكهربائية.", footCo: "الشركة", rights: "جميع الحقوق محفوظة.", made: "صناعة مصرية",
-    waAria: "راسلنا على واتساب",
     crumbHome: "الرئيسية", testsH: "نتائج الاختبار", moreH: "منتجات أخرى",
     bandH: "تحتاج مقاسات أو كميات محددة؟", bandP: "أرسل طلبك وسنرد بعرض سعر مكتوب.",
     quoteThis: "اطلب عرض سعر لهذا الصنف", askThis: "اسأل عبر واتساب",
+    nf: { title: "الصفحة غير موجودة", h: "هذه الصفحة غير موجودة", p: "ربما تغيّر عنوانها أو أن الرابط غير مكتمل. اختر صنفاً من منتجاتنا، أو ارجع إلى الصفحة الرئيسية.", go: "الصفحة الرئيسية" },
     t: { hello: "السلام عليكم، أرغب في الحصول على عرض سعر من فلاش أون.", ask: "السلام عليكم، أرغب في الاستفسار عن {p} من فلاش أون.",
       qHead: "السلام عليكم، أرغب في عرض سعر من فلاش أون:", size: "المقاس", qty: "الكمية", name: "الاسم", gov: "المحافظة", notes: "ملاحظات" },
   },
@@ -118,62 +120,64 @@ const S = {
     f: { items: "Items", prod: "Product", size: "Size", sizePh: "e.g. 20 mm", qty: "Quantity", unit: "Unit", remove: "Remove item", add: "Add another item",
       name: "Your name or company", gov: "Governorate / city", notes: "Notes (optional)", send: "Send request on WhatsApp", hint: "Your request opens in WhatsApp, ready to send." },
     units: ["Roll", "Metre", "Piece", "Carton"],
+    bar: { aria: "Call or message us", call: "Call", wa: "WhatsApp" },
     ways: { call: "Call us", wa: "WhatsApp", waGo: "Start a chat", mail: "Email", addr: "Factory", map: "Open in Google Maps" },
     address: "Opposite the water station, Basous, Al Qanater Al Khayreyah, Qalyubia, Egypt",
     footP: "Egyptian manufacturer of electrical installation supplies.", footCo: "Company", rights: "All rights reserved.", made: "Made in Egypt",
-    waAria: "Message us on WhatsApp",
     crumbHome: "Home", testsH: "Test results", moreH: "Other products",
     bandH: "Need specific sizes or quantities?", bandP: "Send your request and we will reply with a written quote.",
     quoteThis: "Request a quote for this product", askThis: "Ask on WhatsApp",
+    nf: { title: "Page not found", h: "This page does not exist", p: "Its address may have changed, or the link is incomplete. Pick a product below, or go back to the home page.", go: "Home page" },
     t: { hello: "Hello, I would like a quote from Flash On.", ask: "Hello, I would like to ask about {p} from Flash On.",
       qHead: "Hello, I would like a quote from Flash On:", size: "Size", qty: "Qty", name: "Name", gov: "Location", notes: "Notes" },
   },
 };
 
+// units: which entries of S.units the quote form offers for the product, the usual one first.
 const P = [
-  { slug: "hose", img: "hose",
+  { slug: "hose", units: [0, 1], img: "hose",
     ar: { name: "خراطيم كهربائية", short: "خراطيم ملساء مرنة تحمي الأسلاك وتسهّل تمريرها داخل الحوائط والأسقف.", tag: "بجميع الألوان", alt: "لفة خرطوم كهربائي أملس باللون البرتقالي",
       pts: ["سطح أملس يسهّل سحب الأسلاك.", "خامة قوية ومرونة عالية.", "متوفرة بالأزرق والأحمر وبجميع الألوان."] },
     en: { name: "Electrical conduit hoses", short: "Smooth, flexible conduit that protects wiring and makes it easy to pull through walls and ceilings.", tag: "Any colour", alt: "Coil of smooth orange electrical conduit hose",
       pts: ["Smooth surface for easy cable pulling.", "Strong material with high flexibility.", "Available in blue, red and any other colour."] },
     tests: "hbrc" },
-  { slug: "firehose", img: "firehose",
+  { slug: "firehose", units: [0, 1], img: "firehose",
     ar: { name: "خرطوم مقاوم للحريق", short: "خرطوم كهربائي ذاتي الإطفاء ومقاوم للحريق، لحماية التمديدات الكهربائية في المباني.", tag: "ES 1283-2008", alt: "لفة خرطوم كهربائي مقاوم للحريق باللون الأبيض",
       pts: ["ذاتي الإطفاء: ينطفئ خلال أقل من 10 ثوانٍ بحسب تقرير الاختبار.", "مختبَر بمقاسي 20 مم و25 مم (قطر خارجي).", "مطابق فنياً للمواصفة القياسية المصرية 1283/2008."] },
     en: { name: "Fire-resistant conduit", short: "Self-extinguishing, fire-resistant electrical conduit that protects wiring runs inside buildings.", tag: "ES 1283-2008", alt: "Coil of white fire-resistant electrical conduit",
       pts: ["Self-extinguishing in under 10 seconds, per the test report.", "Tested in 20 mm and 25 mm outer diameter.", "Technically conforms to Egyptian Standard 1283/2008."] },
     tests: "erc" },
-  { slug: "flex", img: "flex",
+  { slug: "flex", units: [0, 1], img: "flex",
     ar: { name: "سوستة فلكسبل", short: "سوستة فلكسبل مرنة لحماية الأسلاك وتمريرها بسهولة.", alt: "سوستة فلكسبل: لفة ووصلات مموّجة",
       pts: ["جدار مموّج يلتف حول الزوايا بسهولة.", "تحمي الأسلاك في الوصلات والمسارات المتحركة."] },
     en: { name: "Flexible corrugated conduit", short: "Flexible corrugated conduit that protects wiring and routes it with ease.", alt: "Flexible corrugated conduit: a coil and corrugated lengths",
       pts: ["Corrugated wall bends easily around corners.", "Protects wiring at joints and on moving runs."] } },
-  { slug: "flex-hose", img: "flex-hose",
+  { slug: "flex-hose", units: [0, 1], img: "flex-hose",
     ar: { name: "خراطيم فليكسبيل", short: "خراطيم مموّجة مرنة باللون الرمادي، تصلك في لفات مغلّفة تحمل اسم فلاش أون.", alt: "خراطيم فليكسبيل رمادية من فلاش أون: لفات مفردة وربطتان مغلّفتان",
       pts: ["جدار مموّج مرن يسهل ثنيه عند الزوايا.", "تحمي الأسلاك داخل مسارات التأسيس.", "لفات مربوطة ومغلّفة تحمل اسم فلاش أون."] },
     en: { name: "Flexible conduit hoses", short: "Flexible grey corrugated hoses, supplied in wrapped rolls that carry the Flash On name.", alt: "Grey Flash On flexible conduit hoses: loose coils and two wrapped bundles",
       pts: ["Flexible corrugated wall that bends easily at corners.", "Protects wiring along installation runs.", "Tied, wrapped rolls that carry the Flash On name."] } },
-  { slug: "clips", img: "clips",
+  { slug: "clips", units: [2, 3], img: "clips",
     ar: { name: "كلبسات تثبيت الخراطيم", short: "كلبسات تثبّت الخراطيم في أماكنها وترتّبها في صف واحد منظّم.", alt: "صف من كلبسات تثبيت الخراطيم الحمراء من فلاش أون",
       pts: ["فتحة مسمار في قاعدة كل كلبس لتثبيته.", "تتشابك الكلبسات جنباً إلى جنب في صف واحد.", "فتحة علوية يُضغط فيها الخرطوم فيثبت في مكانه."] },
     en: { name: "Conduit clips", short: "Clips that hold conduit hoses in place and line them up in one tidy row.", alt: "Row of red Flash On conduit clips",
       pts: ["Screw hole in the base of every clip.", "Clips interlock side by side in a single row.", "Open top: press the hose in and it stays in place."] } },
-  { slug: "pvc", img: "pvc",
+  { slug: "pvc", units: [2, 1], img: "pvc",
     ar: { name: "مواسير PVC", short: "مواسير PVC صلبة بأطوال مستقيمة، بألوان تساعد على التمييز بين خطوط التأسيس.", alt: "مواسير PVC مستقيمة باللونين الأبيض والرمادي",
       pts: ["أطوال مستقيمة صلبة.", "تُوصَل بالأكواع والجُلَب.", "ألوان تميّز بين خطوط التأسيس."] },
     en: { name: "PVC conduit pipes", short: "Rigid PVC pipes in straight lengths, in colours that help tell installation lines apart.", alt: "Straight PVC pipes in white and grey",
       pts: ["Rigid straight lengths.", "Joined with elbows and couplings.", "Colours that distinguish installation lines."] } },
-  { slug: "pvc-acc", img: "pvcacc",
+  { slug: "pvc-acc", units: [2, 3], img: "pvcacc",
     ar: { name: "إكسسوارات PVC", short: "علب توزيع، وأكواع، وجُلَب، ووصلات، لإتمام خطوط التأسيس بإحكام.", alt: "إكسسوارات PVC بيضاء: علب توزيع وكوع وجلبة ووصلة",
       pts: ["علب توزيع.", "أكواع وجُلَب.", "وصلات لإحكام خطوط المواسير."] },
     en: { name: "PVC fittings", short: "Junction boxes, elbows, couplings and connectors to finish conduit lines securely.", alt: "White PVC fittings: junction boxes, an elbow, a coupling and a connector",
       pts: ["Junction boxes.", "Elbows and couplings.", "Connectors for tight pipe runs."] } },
-  { slug: "magic", img: "magic", vars: [["magic", { ar: "مفرد", en: "Single" }], ["magich", { ar: "مجوّز أفقي", en: "Double, horizontal" }], ["magicv", { ar: "مجوّز رأسي", en: "Double, vertical" }]],
+  { slug: "magic", units: [2, 3], img: "magic", vars: [["magic", { ar: "مفرد", en: "Single" }], ["magich", { ar: "مجوّز أفقي", en: "Double, horizontal" }], ["magicv", { ar: "مجوّز رأسي", en: "Double, vertical" }]],
     ar: { name: "علب ماجيك", short: "علب للمفاتيح والبرايز بمسامير تثبيت معدنية، تُركَّب منفردة أو متجاورة أو فوق بعضها.", alt: "علبة ماجيك صفراء",
       pts: ["مسامير تثبيت معدنية.", "ثلاثة أنواع: مفرد، مجوّز أفقي، مجوّز رأسي.", "تُركَّب منفردة أو متجاورة أو فوق بعضها."] },
     en: { name: "Magic boxes", short: "Switch and socket boxes with metal fixing screws, installed singly, side by side or stacked.", alt: "Yellow switch box",
       pts: ["Metal fixing screws.", "Three types: single, horizontal double, vertical double.", "Install singly, side by side or stacked."] } },
-  { slug: "cable", img: "cable-spool", vars: [["cable-spool", { ar: "البكرة", en: "Spool" }], ["cable-label", { ar: "الملصق", en: "Label" }]],
+  { slug: "cable", units: [0, 1], img: "cable-spool", vars: [["cable-spool", { ar: "البكرة", en: "Spool" }], ["cable-label", { ar: "الملصق", en: "Label" }]],
     ar: { name: "الكابلات الكهربائية", short: "أسلاك نحاس معزولة CU/PVC بجهد 450/750 فولت، بمقاسات من 1 إلى 6 مم².", tag: "1 – 6 مم²", alt: "بكرة سلك فلاش أون للكابلات، مقاس 3 مم² وطول 100 متر",
       pts: ["نحاس بنقاوة 99.9%.", "عزل PVC، جهد 450/750 فولت.", "مقاسات من 1 مم² إلى 6 مم².", "بكرة 100 متر."] },
     en: { name: "Electrical cables", short: "Insulated copper wire, CU/PVC rated 450/750 V, in sizes from 1 to 6 mm².", tag: "1 – 6 mm²", alt: "Flash On cable spool, 3 mm², 100 metres",
@@ -183,6 +187,10 @@ const REPORTS = [["p12", "erc"], ["p13", "erc"], ["p2", "hbrc"], ["p6", "hbrc"]]
 
 /* ---------- shared parts ---------- */
 const ICON = {
+  tel: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`,
+  fwd: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
   wa: `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icWa"/></svg>`,
   pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
 };
@@ -194,8 +202,8 @@ const LOGO = `<svg viewBox="0 0 1042 840" aria-hidden="true"><use href="#logo" w
 const purl = (s, p) => `${s.home}products/${p.slug}/`;
 const pimg = (p, s, sizes, eager) => `<img src="/assets/products/${p.img}-720.webp" srcset="/assets/products/${p.img}-720.webp 720w, /assets/products/${p.img}.webp 1200w" sizes="${sizes}" width="720" height="540" alt="${esc(p[s.lang].alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
-function head(s, { title, desc, path, altPath, ld, image }) {
-  const fonts = s.lang === "ar" ? ["cairo-ar-400", "cairo-ar-700"] : ["cairo-la-400", "cairo-la-700"];
+function head(s, { title, desc, path, altPath, ld, image, noindex }) {
+  const fonts = s.lang === "ar" ? ["plex-ar-400", "plex-ar-700"] : ["plex-la-400", "plex-la-700"];
   const arUrl = ORIGIN + (s.lang === "ar" ? path : altPath), enUrl = ORIGIN + (s.lang === "en" ? path : altPath);
   return `<!doctype html>
 <html lang="${s.lang}" dir="${s.dir}">
@@ -206,7 +214,7 @@ function head(s, { title, desc, path, altPath, ld, image }) {
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="format-detection" content="telephone=no">
-<link rel="canonical" href="${ORIGIN}${path}">
+${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${ORIGIN}${path}">
 <link rel="alternate" hreflang="ar" href="${arUrl}">
 <link rel="alternate" hreflang="en" href="${enUrl}">
 <link rel="alternate" hreflang="x-default" href="${arUrl}">
@@ -216,15 +224,17 @@ function head(s, { title, desc, path, altPath, ld, image }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${ORIGIN}${path}">
-<meta property="og:image" content="${ORIGIN}${image || "/assets/og.jpg?v=3"}">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${ORIGIN}${image || OG[s.lang]}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`}
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 ${fonts.map((f) => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("\n")}
-<link rel="stylesheet" href="/assets/fonts/fonts.css?v=8">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=${FONT_V}">
 <link rel="stylesheet" href="/assets/site.css?v=${CSS_V}">
 ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
 </head>
@@ -252,7 +262,7 @@ function header(s, altPath) {
 </div></header>`;
 }
 
-function footer(s) {
+function footer(s, p) {
   return `<footer class="foot"><div class="frame">
 <div class="foot-g">
 <div>
@@ -273,15 +283,15 @@ function footer(s) {
 </div>
 <div class="copy"><span>© <span id="yr">${TODAY.slice(0, 4)}</span> ${s.brand}. ${s.rights}</span><span>${s.made}</span></div>
 </div></footer>
-<a class="fab" href="https://wa.me/${WA}" data-wa target="_blank" rel="noopener" aria-label="${s.waAria}">${ICON.wa}</a>
-<script>window.FO=${JSON.stringify({ wa: WA, t: s.t })}</script>
+<div class="bar" id="bar" role="group" aria-label="${s.bar.aria}"><a class="btn btn-call" href="tel:${TEL}">${ICON.tel}${s.bar.call}</a><a class="btn btn-wa" href="https://wa.me/${WA}" ${p ? `data-ask="${esc(p.ar.name)}"` : "data-wa"} target="_blank" rel="noopener">${ICON.wa}${s.bar.wa}</a></div>
+<script>window.FO=${JSON.stringify({ wa: WA, t: s.t, units: s.units })}</script>
 <script src="/assets/site.js?v=${JS_V}" defer></script>
 </body>
 </html>
 `;
 }
 
-const lightbox = (s) => `<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="${s.viewer}"><button class="lb-x" type="button" aria-label="${s.close}">×</button><button class="lb-p" type="button" aria-label="${s.prev}">‹</button><button class="lb-n" type="button" aria-label="${s.next}">›</button><img alt=""><span class="lb-c" aria-live="polite"></span></div>`;
+const lightbox = (s) => `<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="${s.viewer}"><button class="lb-x" type="button" aria-label="${s.close}">${ICON.x}</button><button class="lb-p" type="button" aria-label="${s.prev}">${ICON.back}</button><button class="lb-n" type="button" aria-label="${s.next}">${ICON.fwd}</button><img alt=""><span class="lb-c" aria-live="polite"></span></div>`;
 const reports = (s, only) => `<ul>${REPORTS.filter((r) => !only || r[1] === only).map(([id, lab]) => `<li><button class="rep" type="button" data-full="/assets/certs/cert-${id}-full.webp" data-cap="${esc(s.repCap[lab])}"><img src="/assets/certs/cert-${id}-thumb.webp" width="420" height="593" loading="lazy" decoding="async" alt="${esc(s.repCap[lab])}"><span>${s.repCap[lab]}</span></button></li>`).join("")}</ul>`;
 const resTable = (s) => `<table class="res"><caption>${s.resCap}</caption><tbody>${s.res.map(([a, b], i) => `<tr><th scope="row">${a}</th><td${i === s.res.length - 1 ? ' class="ok"' : ""}>${b}</td></tr>`).join("")}</tbody></table>`;
 
@@ -304,7 +314,7 @@ function home(s) {
 <p class="sub">${s.sub}</p>
 <div class="ctas"><a class="btn btn-y" href="#contact">${s.quote}</a><a class="btn btn-line" href="#products">${s.nav.products}</a></div>
 </div>
-<figure class="hero-p"><img src="/assets/hoses.webp" srcset="/assets/hoses-640.webp 640w, /assets/hoses.webp 1000w" sizes="(max-width:900px) 92vw, 560px" width="1000" height="625" fetchpriority="high" alt="${esc(s.heroAlt)}"><figcaption>${s.heroCap}</figcaption></figure>
+<figure class="hero-p"><img src="/assets/hoses.webp?v=${HERO_V}" srcset="/assets/hoses-720.webp?v=${HERO_V} 720w, /assets/hoses.webp?v=${HERO_V} 1000w" sizes="(max-width:900px) 92vw, 560px" width="1000" height="538" fetchpriority="high" alt="${esc(s.heroAlt)}"><figcaption>${s.heroCap}</figcaption></figure>
 </div>
 <dl class="facts">${s.facts.map(([a, b]) => `<div><dt><bdi>${a}</bdi></dt><dd>${b}</dd></div>`).join("")}</dl>
 </div></section>
@@ -335,10 +345,10 @@ ${P.map((p) => `<article class="pt" id="${p.slug}"><a class="pt-img" href="${pur
 <form class="qf" id="qf">
 <fieldset><legend>${s.f.items}</legend>
 <div id="qItems"><div class="qi">
-<label>${s.f.prod}<select class="q-prod">${P.map((p) => `<option data-slug="${p.slug}" value="${esc(L === "ar" ? p.ar.name : `${p.en.name} (${p.ar.name})`)}">${p[L].name}</option>`).join("")}</select></label>
+<label>${s.f.prod}<select class="q-prod">${P.map((p) => `<option data-slug="${p.slug}" data-units="${p.units}" value="${esc(L === "ar" ? p.ar.name : `${p.en.name} (${p.ar.name})`)}">${p[L].name}</option>`).join("")}</select></label>
 <label>${s.f.size}<input class="q-size" placeholder="${s.f.sizePh}"></label>
-<label>${s.f.qty}<input class="q-qty" inputmode="numeric" placeholder="50"></label>
-<label>${s.f.unit}<select class="q-unit">${s.units.map((u) => `<option>${u}</option>`).join("")}</select></label>
+<label>${s.f.qty}<input class="q-qty" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="50"></label>
+<label>${s.f.unit}<select class="q-unit">${P[0].units.map((i) => `<option>${s.units[i]}</option>`).join("")}</select></label>
 <button class="qi-x" type="button" aria-label="${s.f.remove}">×</button>
 </div></div>
 <button class="qi-add" id="qAdd" type="button">+ ${s.f.add}</button>
@@ -352,7 +362,7 @@ ${P.map((p) => `<article class="pt" id="${p.slug}"><a class="pt-img" href="${pur
 <p class="qf-hint">${s.f.hint}</p>
 </form>
 <ul class="ways">
-<li><span>${s.ways.call}</span><a href="tel:${TEL}"><span class="ltr">${TEL_SHOW}</span></a></li>
+<li><span>${s.ways.call}</span><a class="tel" href="tel:${TEL}"><span class="ltr">${TEL_SHOW}</span></a></li>
 <li><span>${s.ways.wa}</span><a href="https://wa.me/${WA}" data-wa target="_blank" rel="noopener">${s.ways.waGo}</a></li>
 <li><span>${s.ways.mail}</span><a href="mailto:${EMAIL}"><span class="ltr">${EMAIL}</span></a></li>
 <li><span>${s.ways.addr}</span><b>${s.address}</b><br><a class="sm" href="${MAP}" target="_blank" rel="noopener">${s.ways.map}</a></li>
@@ -406,7 +416,18 @@ ${p.tests ? lightbox(s) : ""}`;
       { "@type": "ListItem", position: 1, name: s.crumbHome, item: ORIGIN + s.home },
       { "@type": "ListItem", position: 2, name: d.name, item: ORIGIN + path }] },
   ];
-  return head(s, { title: `${d.name} | ${s.brand}`, desc: d.short, path, altPath: alt, ld, image: `/assets/products/${p.img}.webp` }) + header(s, alt) + body + footer(s);
+  return head(s, { title: `${d.name} | ${s.brand}`, desc: d.short, path, altPath: alt, ld, image: `/assets/share/${p.slug}.jpg` }) + header(s, alt) + body + footer(s, p);
+}
+
+function notFound(s) {
+  const body = `<main id="main">
+<section class="sec run"><div class="frame">
+<div class="head"><h1>${s.nf.h}</h1><p class="lead">${s.nf.p}</p>
+<div class="ctas"><a class="btn btn-y" href="${s.home}">${s.nf.go}</a><a class="btn btn-ink" href="https://wa.me/${WA}" data-wa target="_blank" rel="noopener">${ICON.wa}${s.askThis}</a></div></div>
+<div class="more more-all">${P.map((x) => `<a href="${purl(s, x)}"><img src="/assets/products/${x.img}-720.webp" width="720" height="540" loading="lazy" decoding="async" alt="">${x[s.lang].name}</a>`).join("")}</div>
+</div></section>
+</main>`;
+  return head(s, { title: `${s.nf.title} | ${s.brand}`, desc: s.nf.p, path: s.home, altPath: s.other, ld: [], noindex: true }) + header(s, s.other) + body + footer(s);
 }
 
 /* ---------- write ---------- */
@@ -415,6 +436,7 @@ const urls = [];
 for (const s of Object.values(S)) {
   urls.push(out(s.home, home(s)));
   for (const p of P) urls.push(out(purl(s, p), product(s, p)));
+  out(s.home + "404.html", notFound(s)); // the host serves the nearest 404.html; it stays out of the sitemap
 }
 writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -1,0 +1,7 @@
+# The host serves the whole repository, so send requests for working files to the home page.
+/CLAUDE.md / 302
+/build.mjs / 302
+/CNAME / 302
+/.claude/* / 302
+/.agents/* / 302
+/.grok/* / 302
